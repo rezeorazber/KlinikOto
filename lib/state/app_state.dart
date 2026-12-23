@@ -104,8 +104,20 @@ class KlinikOtoState extends ChangeNotifier {
       notifEnabled: true,
       createdAt: today.subtract(const Duration(days: 90)),
     );
+    final owner = UserAccount(
+    id: 'usr_owner',
+    role: UserRole.owner,
+    fullName: 'Owner',
+    whatsappNumber: '081100001111',
+    email: 'owner@gmail.com',
+    passwordHash: hashPassword('password'),
+    notifEnabled: true,
+    createdAt: today.subtract(const Duration(days: 120)),
+    );
 
-    _users.addAll([user1, user2, user3, admin]);
+
+
+    _users.addAll([user1, user2, user3, admin, owner]);
 
     _vehicles.addAll([
       const Vehicle(

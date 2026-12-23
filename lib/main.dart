@@ -3,6 +3,7 @@ import 'models/models.dart';
 import 'screens/admin/admin_main_screen.dart';
 import 'screens/auth/auth_screens.dart';
 import 'screens/customer/customer_main_screen.dart';
+import 'screens/owner/owner_main_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
@@ -59,6 +60,9 @@ class _RootRouter extends StatelessWidget {
     final user = state.currentUser;
     if (user == null) {
       return const LoginScreen();
+    }
+    if (user.role == UserRole.owner) {
+      return const OwnerMainScreen();
     }
     if (user.role == UserRole.admin) {
       return const AdminMainScreen();

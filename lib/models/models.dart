@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-enum UserRole { customer, admin }
+enum UserRole { customer, admin, owner }
 
 enum BookingStatus {
   waiting,
