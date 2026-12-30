@@ -49,7 +49,7 @@ class AdminAccountTab extends StatelessWidget {
                   TextField(controller: hoursCtrl),
                   const SizedBox(height: 12),
                   const Text(
-                    'WhatsApp Admin Bengkel',
+                    'WhatsApp Petugas Bengkel',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
@@ -144,7 +144,7 @@ class AdminAccountTab extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari Admin Mode?'),
+        title: const Text('Keluar dari Petugas Mode?'),
         content: const Text(
           'Kamu akan kembali ke halaman Masuk ke Akun.',
         ),

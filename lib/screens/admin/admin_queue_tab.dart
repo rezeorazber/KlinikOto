@@ -348,11 +348,11 @@ class _AdminQueueTabState extends State<AdminQueueTab> {
 
   Future<void> _showFinalInvoiceModal(Booking booking) async {
     final state = KlinikOtoScope.of(context);
+    final calculatedTotal = booking.estimatedTotal;
     final totalCtrl = TextEditingController(
-      text: booking.estimatedTotal.toString(),
+      text: calculatedTotal.toString(),
     );
     final noteCtrl = TextEditingController();
-    String? err;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -362,139 +362,144 @@ class _AdminQueueTabState extends State<AdminQueueTab> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                16,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Nota Akhir • ${booking.bookingCode}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${booking.customerNameSnapshot} — ${booking.vehicleNameSnapshot}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.pageBg,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        children: [
-                          for (final item in booking.approvedItems)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      item.itemName,
-                                      style: const TextStyle(fontSize: 12),
-                                    ),
-                                  ),
-                                  Text(
-                                    Formatters.rupiah(item.priceSnapshot),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Nota Akhir • ${booking.bookingCode}',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${booking.customerNameSnapshot} — ${booking.vehicleNameSnapshot}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.pageBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final item in booking.approvedItems)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.itemName,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Total Biaya Final (Rp)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: totalCtrl,
-                      keyboardType: TextInputType.number,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Catatan Pengerjaan (Opsional)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: noteCtrl,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        hintText: 'Contoh: Servis selesai, kondisi motor prima.',
-                      ),
-                    ),
-                    if (err != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        err!,
-                        style: const TextStyle(
-                          color: AppColors.redText,
-                          fontSize: 12,
+                              Text(
+                                Formatters.rupiah(item.priceSnapshot),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        final finalAmount = int.tryParse(totalCtrl.text.trim());
-                        if (finalAmount == null || finalAmount < 0) {
-                          setModalState(() => err = 'Nominal final tidak valid.');
-                          return;
-                        }
-                        state.adminCompleteBooking(
-                          bookingId: booking.id,
-                          finalTotal: finalAmount,
-                          finalNote: noteCtrl.text,
-                        );
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Servis selesai! Nota akhir dikirim ke pelanggan.',
+                      const Divider(height: 12, color: AppColors.border),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Rincian Item',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        );
-                      },
-                      child: const Text('Selesaikan & Terbitkan Nota'),
-                    ),
-                  ],
+                          Text(
+                            Formatters.rupiah(calculatedTotal),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+                const SizedBox(height: 14),
+                const Text(
+                  'Total Biaya Final (Rp)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: totalCtrl,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    filled: true,
+                    fillColor: AppColors.pageBg,
+                    suffixText: 'Otomatis',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Catatan Pengerjaan (Opsional)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: noteCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    hintText: 'Contoh: Servis selesai, kondisi motor prima.',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    state.adminCompleteBooking(
+                      bookingId: booking.id,
+                      finalTotal: calculatedTotal,
+                      finalNote: noteCtrl.text,
+                    );
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Servis selesai! Nota akhir dikirim ke pelanggan.',
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Selesaikan & Terbitkan Nota'),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -553,7 +558,7 @@ class _AdminQueueTabState extends State<AdminQueueTab> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     const Text(
-                      'Admin Mode',
+                      'Petugas Mode',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

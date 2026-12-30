@@ -645,6 +645,17 @@ class KlinikOtoState extends ChangeNotifier {
     return list;
   }
 
+  int get completedGrossRevenue => _bookings
+      .where((b) => b.status == BookingStatus.completed)
+      .fold<int>(0, (sum, b) => sum + b.displayTotal);
+
+  int netRevenue({int operationalExpense = 0}) {
+    final net = completedGrossRevenue - operationalExpense;
+    return net < 0 ? 0 : net;
+  }
+
+  bool get _isAdmin => currentUser?.role == UserRole.admin;
+
   // Slot availability checks (atomic local check + time check)
   int slotBookedCount(DateTime date, String slot) {
     return _bookings.where((b) {
@@ -1095,6 +1106,7 @@ class KlinikOtoState extends ChangeNotifier {
     required String bookingId,
     required String mechanicName,
   }) {
+    if (!_isAdmin) return;
     final idx = _bookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return;
     final b = _bookings[idx];
@@ -1131,6 +1143,7 @@ class KlinikOtoState extends ChangeNotifier {
   }
 
   void adminStartWork(String bookingId) {
+    if (!_isAdmin) return;
     final idx = _bookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return;
     final b = _bookings[idx];
@@ -1159,6 +1172,7 @@ class KlinikOtoState extends ChangeNotifier {
     required String bookingId,
     required String reason,
   }) {
+    if (!_isAdmin) return;
     final idx = _bookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return;
     final b = _bookings[idx];
@@ -1189,6 +1203,7 @@ class KlinikOtoState extends ChangeNotifier {
     required int durationMinutes,
     required String reasonNote,
   }) {
+    if (!_isAdmin) return;
     final idx = _bookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return;
     final b = _bookings[idx];
@@ -1224,6 +1239,7 @@ class KlinikOtoState extends ChangeNotifier {
     required int finalTotal,
     String? finalNote,
   }) {
+    if (!_isAdmin) return;
     final idx = _bookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return;
     final b = _bookings[idx];
@@ -1276,6 +1292,7 @@ class KlinikOtoState extends ChangeNotifier {
     required bool isPopular,
     required bool isActive,
   }) {
+    if (!_isAdmin) return;
     if (serviceId == null) {
       _services.add(
         ServiceItem(
@@ -1305,12 +1322,14 @@ class KlinikOtoState extends ChangeNotifier {
   }
 
   void deleteService(String serviceId) {
+    if (!_isAdmin) return;
     _services.removeWhere((s) => s.id == serviceId);
     notifyListeners();
   }
 
   // Admin Workshop Settings
   void toggleWorkshopOpen() {
+    if (!_isAdmin) return;
     _settings = _settings.copyWith(isOpen: !_settings.isOpen);
     notifyListeners();
   }
@@ -1322,6 +1341,7 @@ class KlinikOtoState extends ChangeNotifier {
     String? openHoursText,
     List<String>? mechanics,
   }) {
+    if (!_isAdmin) return;
     _settings = _settings.copyWith(
       isOpen: isOpen,
       maxCapacityPerSlot: maxCapacityPerSlot,
