@@ -21,6 +21,7 @@ class KlinikOtoState extends ChangeNotifier {
   final List<Vehicle> _vehicles = [];
   final List<ServiceItem> _services = [];
   final List<Booking> _bookings = [];
+  final Map<String, int> _monthlyOperationalExpenses = {};
   late WorkshopSettings _settings;
 
   UserAccount? _currentUser;
@@ -652,6 +653,60 @@ class KlinikOtoState extends ChangeNotifier {
   int netRevenue({int operationalExpense = 0}) {
     final net = completedGrossRevenue - operationalExpense;
     return net < 0 ? 0 : net;
+  }
+
+  static String monthKey(DateTime date) {
+    final m = date.month.toString().padLeft(2, '0');
+    return '${date.year}-$m';
+  }
+
+  int operationalExpenseForMonth(String month) {
+    final val = _monthlyOperationalExpenses[month] ?? 0;
+    return val < 0 ? 0 : val;
+  }
+
+  void setMonthlyOperationalExpense(String month, int amount) {
+    if (currentUser?.role != UserRole.owner && !_isAdmin) return;
+    final clamped = amount < 0 ? 0 : amount;
+    if (clamped == 0) {
+      _monthlyOperationalExpenses.remove(month);
+    } else {
+      _monthlyOperationalExpenses[month] = clamped;
+    }
+    notifyListeners();
+  }
+
+  List<Booking> completedBookingsForMonth(String month) {
+    final list = _bookings
+        .where(
+          (b) =>
+              b.status == BookingStatus.completed &&
+              monthKey(b.scheduledDate) == month,
+        )
+        .toList();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
+
+  int completedGrossRevenueForMonth(String month) =>
+      completedBookingsForMonth(month)
+          .fold<int>(0, (sum, b) => sum + b.displayTotal);
+
+  int netRevenueForMonth(String month) {
+    final net =
+        completedGrossRevenueForMonth(month) - operationalExpenseForMonth(month);
+    return net < 0 ? 0 : net;
+  }
+
+  List<String> get availableMonths {
+    final months = <String>{
+      monthKey(DateTime.now()),
+      ..._monthlyOperationalExpenses.keys,
+      for (final b in _bookings)
+        if (b.status == BookingStatus.completed) monthKey(b.scheduledDate),
+    };
+    final sorted = months.toList()..sort((a, b) => b.compareTo(a));
+    return sorted;
   }
 
   bool get _isAdmin => currentUser?.role == UserRole.admin;
